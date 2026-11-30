@@ -1,3 +1,6 @@
 name = "chehar-scheme-portal"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "docs"
+
+[assets]
+directory = "./docs"
+not_found_handling = "single-page-application"

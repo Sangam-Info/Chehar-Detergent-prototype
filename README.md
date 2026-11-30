@@ -13,12 +13,12 @@ Built by **Sangam InfoAnalytics**.
 chehar-deploy/
 ├── docs/
 │   └── index.html      ← the whole app (this is what gets served)
-├── wrangler.toml       ← Cloudflare Pages config (serves the docs/ folder)
+├── wrangler.toml       ← Cloudflare config (serves the docs/ folder as static assets)
 ├── .gitignore
 └── README.md
 ```
 
-> The entire app is `docs/index.html`. There is no build step — Cloudflare just serves the `docs` folder.
+> The entire app is `docs/index.html`. There is no build step — Cloudflare serves the `docs` folder as static assets via `wrangler deploy`.
 
 ---
 
@@ -44,22 +44,36 @@ Every later change: `git add . && git commit -m "update" && git push`.
 
 ---
 
-## STEP 2 — Connect the repo to Cloudflare Pages
+## STEP 2 — Connect the repo to Cloudflare
 
-This is the GitHub + Cloudflare flow (auto-deploys on every push).
+Your Cloudflare project runs `npx wrangler deploy`, so the `wrangler.toml` in
+this folder is already set up for it (static assets from `docs/`). Just connect
+the repo and it auto-deploys on every push.
 
-1. Go to **dash.cloudflare.com** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+1. Go to **dash.cloudflare.com** → **Workers & Pages** → **Create** → **Import a repository** (Connect to Git).
 2. Authorize GitHub and pick the **chehar-scheme-portal** repo.
-3. On the build settings screen:
-   - **Framework preset:** `None`
+3. Build settings:
    - **Build command:** *leave empty*
-   - **Build output directory:** `docs`
+   - **Deploy command:** `npx wrangler deploy`  (this is the default — keep it)
 4. Click **Save and Deploy**.
 
 In about a minute the site is live at:
-`https://chehar-scheme-portal.pages.dev`
+`https://chehar-scheme-portal.<your-subdomain>.workers.dev`
 
 From now on, **every `git push` to `main` auto-deploys** — no extra steps.
+
+> **Why the earlier build failed:** the old `wrangler.toml` used
+> `pages_build_output_dir`, a Pages-only key that `wrangler deploy` can't read,
+> so it reported "Missing entry-point." The new `[assets] directory = "./docs"`
+> fixes it — validated with `wrangler deploy --dry-run`.
+
+### Alternative — deploy from your own PC (no Git needed)
+
+```bash
+cd chehar-deploy
+npx wrangler login        # opens browser once
+npx wrangler deploy
+```
 
 ---
 
