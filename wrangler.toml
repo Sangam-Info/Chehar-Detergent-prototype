@@ -1,8 +1,3 @@
 name = "chehar-scheme-portal"
-compatibility_date = "2025-09-01"
-
-# Serves the static app (docs/index.html) on Cloudflare Workers.
-# Deploy:  wrangler deploy
-# Result:  https://chehar-scheme-portal.<your-account>.workers.dev
-[assets]
-directory = "./docs"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "docs"

@@ -1,75 +1,89 @@
-# Chehar Scheme Portal — Prototype Deployment
+# Chehar Scheme Portal — Prototype
 
-Clean static build — a single self-contained file: `docs/index.html`.
-No build step, no dependencies, no server code. Verified: **zero console errors / warnings.**
-
-> Prototype note: data is stored in the browser (localStorage). This is the clickable
-> prototype for client sign-off. The production app replaces this with Firebase
-> (Auth + Firestore + Storage). Hosting below is identical either way.
-
-```
-deploy/
-├─ docs/
-│  └─ index.html      ← the app (this is what gets served)
-├─ wrangler.toml      ← Cloudflare Workers config
-└─ README.md
-```
-
----
-
-## 1) GitHub deployment (GitHub Pages)
-
-1. Create a repo (e.g. under the `Sangam-Info` org): **chehar-scheme-portal**.
-2. Push this folder:
-   ```bash
-   cd deploy
-   git init
-   git add .
-   git commit -m "Chehar Scheme Portal — prototype build"
-   git branch -M main
-   git remote add origin https://github.com/Sangam-Info/chehar-scheme-portal.git
-   git push -u origin main
-   ```
-3. On GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
-   **Branch: `main` / folder: `/docs`** → Save.
-4. Live in ~1 min at:
-   **https://sangam-info.github.io/chehar-scheme-portal/**
-
----
-
-## 2) Cloudflare deployment
-
-### Option A — Cloudflare Pages connected to GitHub (recommended; auto-deploys on every push)
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**.
-2. Pick the `chehar-scheme-portal` repo.
-3. Build settings:
-   - Framework preset: **None**
-   - Build command: *(leave empty)*
-   - Build output directory: **`docs`**
-4. Deploy → live at **https://chehar-scheme-portal.pages.dev**
-
-### Option B — Cloudflare Pages direct upload (no GitHub needed)
-```bash
-cd deploy
-npx wrangler pages deploy docs --project-name chehar-scheme-portal
-```
-Live at **https://chehar-scheme-portal.pages.dev**
-
-### Option C — Cloudflare Workers (same style as memoria.*.workers.dev)
-```bash
-cd deploy
-npx wrangler login      # one time
-npx wrangler deploy
-```
-Live at **https://chehar-scheme-portal.<your-account>.workers.dev**
-(config is in `wrangler.toml`, assets → `./docs`)
-
----
-
-## Custom domain (optional, later)
-Cloudflare Pages/Workers → project → **Custom domains** → add e.g.
-`scheme.chehardetergent.com` (point the CNAME as Cloudflare instructs).
-
----
+Region-wise dealer, scheme & order management portal for **Chehar Detergent Pvt Ltd**.
+Single-file web app (`docs/index.html`). Data is stored in the browser (localStorage) for the prototype; the final build runs on Firebase (Auth + Firestore + Storage).
 
 Built by **Sangam InfoAnalytics**.
+
+---
+
+## What's in this folder
+
+```
+chehar-deploy/
+├── docs/
+│   └── index.html      ← the whole app (this is what gets served)
+├── wrangler.toml       ← Cloudflare Pages config (serves the docs/ folder)
+├── .gitignore
+└── README.md
+```
+
+> The entire app is `docs/index.html`. There is no build step — Cloudflare just serves the `docs` folder.
+
+---
+
+## STEP 1 — Push to GitHub
+
+Open a terminal **inside this `chehar-deploy` folder** and run:
+
+```bash
+git init
+git add .
+git commit -m "Chehar Scheme Portal prototype"
+git branch -M main
+```
+
+Create an empty repo on GitHub (github.com → New repository → name it `chehar-scheme-portal`, do NOT add a README/license). Then connect and push:
+
+```bash
+git remote add origin https://github.com/<your-username>/chehar-scheme-portal.git
+git push -u origin main
+```
+
+Every later change: `git add . && git commit -m "update" && git push`.
+
+---
+
+## STEP 2 — Connect the repo to Cloudflare Pages
+
+This is the GitHub + Cloudflare flow (auto-deploys on every push).
+
+1. Go to **dash.cloudflare.com** → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Authorize GitHub and pick the **chehar-scheme-portal** repo.
+3. On the build settings screen:
+   - **Framework preset:** `None`
+   - **Build command:** *leave empty*
+   - **Build output directory:** `docs`
+4. Click **Save and Deploy**.
+
+In about a minute the site is live at:
+`https://chehar-scheme-portal.pages.dev`
+
+From now on, **every `git push` to `main` auto-deploys** — no extra steps.
+
+---
+
+## STEP 3 (optional) — Custom domain
+
+Cloudflare Pages → your project → **Custom domains** → **Set up a domain**
+→ enter e.g. `portal.chehardetergent.com` and follow the DNS prompt.
+
+---
+
+## Demo logins (Reset button restores demo data anytime)
+
+| Role       | Login ID | Password   |
+|------------|----------|------------|
+| Admin      | admin    | admin123   |
+| Dealer     | dealer1  | dealer123  |
+| Customer   | cust1    | cust123    |
+| Shopkeeper | shop1    | shop123    |
+
+---
+
+## Notes for the Firebase production build
+
+- Replace localStorage with Firestore collections: `users`, `products` (with `prices` map per region), `schemes` (product-wise, multiple per product), `pricing` (shopkeeper margin approvals), `orders`, `bills`, `whatsapp`.
+- Firebase Auth handles login/password for ~3000 users.
+- Firebase Storage holds bill-photo uploads.
+- WhatsApp messages (currently simulated in the "WhatsApp" tab) go live via the WhatsApp Business API / AiSensy, routed to each region's dealer.
